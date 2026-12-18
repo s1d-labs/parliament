@@ -12,4 +12,6 @@ A family of the s1d-labs scrape pool.
 - Pace: 4 workers, 1 request per second per worker.
 - Gaps: the site's API gives questions from the 17th Lok Sabha (2019) onward.
 
+Schedule: every Monday the setup workflow asks again for the newest sessions (`WEEKLY_LS`, `WEEKLY_RS` in `family.py`).
+
 Setup: change `family.py`, then Actions -> setup. Tests: `python -m pytest tests`.

@@ -7,7 +7,7 @@ import requests
 from scrape_hub_client import HubClient, seed_queue, stop_flag
 
 from common import HEADERS, get
-from parse import doc_item, pages, rows, url
+from parse import doc_item, next_pages, rows, url
 
 PROJECT = os.environ["SCRAPE_POOL_PROJECT"]
 DOCS = "parliament-docs"
@@ -36,8 +36,9 @@ def main():
         total, found = rows(r.json())
         for rid, rec in found:
             hub.record(rid, rec)
-        if p["page"] == 1 and total:
-            seed_queue(PROJECT, [{"key": f"ls{p['ls']}-s{p['session']}-p{n}", "payload": {"ls": p["ls"], "session": p["session"], "page": n}} for n in range(2, pages(total) + 1)])
+        more = next_pages(p, total, found)
+        if more:
+            seed_queue(PROJECT, more)
         docs = [doc_item(rid, rec) for rid, rec in found if rec["pdf"]]
         if docs:
             seed_queue(DOCS, docs)
