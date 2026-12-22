@@ -1,9 +1,12 @@
 name: setup
 
-# Puts this family's projects in the pool and registers its health checks (setup_family.py). Run it by hand after changing
-# family.py. The hub trusts this repo (s1d-labs/<family>) through the GitHub OIDC token; no secrets are needed.
+# Puts this family's projects in the pool and registers its health checks (setup_family.py). Runs weekly (new questions and
+# answers of the newest sessions), and by hand after a change to family.py. The hub trusts this repo (s1d-labs/<family>)
+# through the GitHub OIDC token; no secrets are needed.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "50 2 * * 1"   # Monday 08:20 IST
 
 permissions:
   id-token: write
@@ -11,6 +14,7 @@ permissions:
 
 jobs:
   setup:
+    if: github.repository_owner == 's1d-labs'     # the hub trusts only this repository; a fork skips the job
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

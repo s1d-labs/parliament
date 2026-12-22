@@ -1,4 +1,6 @@
-from parse import date, doc_item, pages, rows, rs_rows, rs_url
+import datetime
+
+from parse import date, doc_item, next_pages, pages, rows, rs_rows, rs_url
 
 ANSWER = [{"listOfQuestions": [{"quesNo": 280, "subjects": "Roads in Delhi", "lokNo": "18", "member": ["Shri A"], "ministry": "ROAD TRANSPORT AND HIGHWAYS", "type": "STARRED", "date": "09.08.2024", "questionsFilePath": "https://sansad.in/getFile/x.pdf?source=lsapps", "sessionNo": "2"}], "totalRecordSize": 3499}]
 
@@ -15,6 +17,14 @@ def test_empty():
 
 def test_pages():
     assert pages(3499) == 35 and pages(100) == 1 and date("x") == ""
+
+
+def test_next_pages():
+    p, found = {"ls": 18, "session": 2, "page": 1}, rows(ANSWER)[1]
+    assert [i["key"] for i in next_pages(p, 250, found)] == ["ls18-s2-p2", "ls18-s2-p3"]
+    week = {**p, "week": "-2024w33"}
+    assert next_pages(week, 250, found, datetime.date(2024, 8, 12))[0] == {"key": "ls18-s2-p2-2024w33", "payload": {**week, "page": 2}}
+    assert next_pages(week, 250, found, datetime.date(2025, 8, 12)) == [] and next_pages(week, 0, []) == [] and next_pages({**week, "page": 2}, 250, found) == []
 
 
 def test_doc_item():

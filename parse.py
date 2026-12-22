@@ -33,6 +33,15 @@ def pages(total):
     return math.ceil(total / PAGE)
 
 
+def next_pages(p, total, found, today=None):
+    """The queue items page 1 adds. A weekly item adds them only when the session had a question in the last 120 days (page 1 is newest first)."""
+    week = p.get("week", "")
+    since = ((today or datetime.date.today()) - datetime.timedelta(days=120)).isoformat()
+    if p["page"] != 1 or (week and max((r["date"] for _, r in found), default="") < since):
+        return []
+    return [{"key": f"ls{p['ls']}-s{p['session']}-p{n}{week}", "payload": {**p, "page": n}} for n in range(2, pages(total) + 1)]
+
+
 def doc_item(rid, rec):
     return {"key": hashlib.sha1(rec["pdf"].encode()).hexdigest()[:24], "payload": {"url": rec["pdf"], "question": rid, "ls": rec["lok_sabha"], "session": rec["session"]}}
 
